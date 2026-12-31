@@ -7,10 +7,27 @@
     linear-gradient(145deg, #263b25, #17281c 52%, #283b27);
 }
 
+.event-space.experienced .space-marker::after {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid #17281c;
+  border-radius: 50%;
+  background: #91c876;
+  color: #142012;
+  content: "✓";
+  font: 700 0.62rem Arial, sans-serif;
+  text-shadow: none;
+}
+
 #bg-still { opacity: 0.12; }
 .vignette { background: radial-gradient(circle at center, transparent 34%, rgba(0, 0, 0, 0.52) 100%); }
 
-.top-hud, .survival-hud, #stage-title, #map-area, #prompt-text, #direction-pad {
+.top-hud, .survival-hud, #world-status, #map-area, #prompt-text, #direction-pad {
   position: absolute;
   z-index: 3;
 }
@@ -89,7 +106,7 @@
 .meter[data-meter="thirst"] .meter-fill { background: #56b9dc; }
 .meter-value { text-align: right; font-variant-numeric: tabular-nums; }
 
-#stage-title {
+#world-status {
   top: 116px;
   left: 50%;
   transform: translateX(-50%);
@@ -105,18 +122,13 @@
 #map-area {
   inset: 148px 14px 136px;
   overflow: hidden;
-  border: 1px solid rgba(211, 198, 137, 0.3);
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 18% 38%, rgba(111, 139, 68, 0.25), transparent 27%),
-    radial-gradient(ellipse at 80% 28%, rgba(92, 130, 62, 0.22), transparent 24%),
-    radial-gradient(ellipse at 50% 82%, rgba(151, 124, 69, 0.16), transparent 25%),
-    repeating-linear-gradient(0deg, transparent 0 47px, rgba(218, 216, 158, 0.04) 48px 50px),
-    repeating-linear-gradient(90deg, transparent 0 47px, rgba(218, 216, 158, 0.04) 48px 50px),
-    rgba(28, 52, 33, 0.4);
+  border: 5px solid #765037;
+  border-radius: 8px;
+  background: #385c37 url("forest-map.svg") center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 2px #c48c50, 0 5px 18px #0008;
 }
 
-.stage-space {
+.event-space {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -134,26 +146,26 @@
 }
 
 .space-marker {
+  position: relative;
   display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 2px solid #d7c487;
+  width: 88px;
+  height: 66px;
+  border: 2px solid #ffdc69;
   border-radius: 50%;
-  background: #263525e8;
-  box-shadow: 0 3px 10px #0008;
-  font: 1.3rem Arial, sans-serif;
+  background: rgba(255, 219, 87, 0.09);
+  box-shadow: 0 0 0 3px #ffdc6933, 0 0 12px #ffdc6980;
+  pointer-events: none;
 }
 
-.stage-space.active .space-marker {
+.event-space.nearby .space-marker {
   border-color: #ffe17e;
-  box-shadow: 0 0 0 5px #ffe17e30, 0 0 18px #ffe17e99;
+  box-shadow: 0 0 0 7px #ffe17e35, 0 0 22px #ffe17ecc;
   animation: space-pulse 1.5s ease-in-out infinite;
 }
 
-.stage-space.done { opacity: 0.58; }
-.stage-space.done .space-marker { border-color: #91c876; }
-.stage-space.locked { opacity: 0.47; filter: grayscale(0.65); }
+.event-space.experienced { opacity: 0.72; }
+.event-space.experienced .space-marker { border-color: #91c876; }
+.event-space.experienced.nearby .space-marker { border-color: #ffe17e; }
 
 @keyframes space-pulse {
   50% { box-shadow: 0 0 0 9px #ffe17e16, 0 0 22px #ffe17eaa; }
@@ -245,8 +257,8 @@
   .resource { min-width: 66px; font-size: 0.72rem; }
   .survival-hud { top: 83px; gap: 5px; }
   .meter { grid-template-columns: auto minmax(35px, 1fr) 28px; gap: 4px; font-size: 0.63rem; }
-  #stage-title { top: 121px; font-size: 0.72rem; }
+  #world-status { top: 121px; width: calc(100% - 20px); font-size: 0.72rem; }
   #map-area { inset: 151px 8px 136px; }
-  .space-marker { width: 36px; height: 36px; font-size: 1.12rem; }
-  .stage-space { font-size: 0.6rem; }
+  .space-marker { width: 66px; height: 52px; }
+  .event-space { font-size: 0.6rem; }
 }

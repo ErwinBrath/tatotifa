@@ -1,15 +1,16 @@
-VIDEOJUEGO SUPERVIVENCIA - CAPITULO 1
+VIDEOJUEGO DE EXPLORACION Y SUPERVIVENCIA
 ====================================
 
 Contenido del paquete:
-- index.html         : Videojuego interactivo (HTML/CSS/JS)
+- index.html         : Juego interactivo de exploración libre (HTML/CSS/JS)
 - extraer_clips.sh   : Script para Linux/macOS (requiere ffmpeg)
 - extraer_clips.bat  : Script para Windows (requiere ffmpeg)
 - README.txt         : Estas instrucciones
 
 Cómo jugar:
 - Muévete con las flechas del teclado o WASD; en móvil, usa las flechas en pantalla.
-- Llega al espacio iluminado y pulsa el aviso para ver el vídeo de esa etapa.
+- Explora el bosque sin etapas ni un orden obligatorio: las seis acciones están disponibles desde el inicio.
+- Acércate a un lugar y pulsa el aviso para realizar o repetir esa acción.
 - Reúne madera, carne, comida, agua y refugio; observa también las barras de energía, hambre y sed.
 
 Como ejecutarlo:

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Supervivencia — Capítulo 1</title>
+  <title>Supervivencia — Exploración libre</title>
   <style>
     :root {
       --bg: #0b0d0a;
@@ -153,42 +153,16 @@
 
     .btn-primary:hover { background: rgba(199, 154, 91, 0.18); }
 
-    #ending-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: #000;
-      opacity: 0;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 2.4s ease;
-    }
-
-    #ending-layer.fade-in {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #ending-text {
-      color: #fff;
-      font-size: clamp(1.8rem, 4vw, 3.2rem);
-      letter-spacing: 0.28em;
-      opacity: 0;
-      transition: opacity 1.4s ease;
-    }
-
-    #ending-text.show { opacity: 1; }
   </style>
-  <link rel="stylesheet" href="assets/game.css" />
+  <link rel="stylesheet" href="assets/game.css?v=3" />
 </head>
 <body>
   <div id="game">
     <div id="boot-screen">
-      <h1>Bosque — Primera Entrega</h1>
+      <h1>Bosque — Exploración libre</h1>
       <p style="color: var(--muted); max-width: 520px; line-height: 1.6;">
-        Asegúrate de tener la carpeta <strong>assets/</strong> con los 6 clips extraídos junto a este archivo.
+        Explora el bosque sin un orden fijo: acércate a cualquier lugar y elige qué acción realizar.
+        Necesitas la carpeta <strong>assets/</strong> con los vídeos del juego.
       </p>
       <button id="start-btn" class="btn-primary">Iniciar</button>
     </div>
@@ -208,9 +182,9 @@
         <div class="meter" data-meter="hunger"><span>Hambre</span><div class="meter-track"><span class="meter-fill" id="hunger-fill"></span></div><span class="meter-value" id="hunger-value">100%</span></div>
         <div class="meter" data-meter="thirst"><span>Sed</span><div class="meter-track"><span class="meter-fill" id="thirst-fill"></span></div><span class="meter-value" id="thirst-value">100%</span></div>
       </div>
-      <div id="stage-title"></div>
+      <div id="world-status"></div>
       <div id="map-area">
-        <div id="stage-spaces"></div>
+        <div id="event-spaces"></div>
         <div id="player" role="img" aria-label="Personaje principal">
           <svg viewBox="0 0 16 20" shape-rendering="crispEdges" aria-hidden="true">
             <rect x="5" y="0" width="6" height="2" fill="#3a2418"/>
@@ -243,11 +217,8 @@
       <video id="clip-player" playsinline preload="auto"></video>
     </div>
 
-    <div id="ending-layer">
-      <div id="ending-text">CONTINUARÁ…</div>
-    </div>
   </div>
 
-  <script src="assets/game.js?v=2"></script>
+  <script src="assets/game.js?v=3"></script>
 </body>
 </html>

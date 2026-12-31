@@ -1,12 +1,9 @@
-const LOCK_KEY = "jabali_game_v2_locked";
-
-const STAGES = [
+const EVENTS = [
   {
-    id: 1,
-    label: "Hacha · Talar el árbol",
-    prompt: "Muévete hasta el árbol y pulsa el aviso para conseguir madera.",
+    id: "tree",
+    label: "Talar el árbol",
+    prompt: "Tala el árbol para recoger madera.",
     clipSrc: "assets/etapa1_arbol.mp4",
-    icon: "🌳",
     location: "Árbol",
     x: 24,
     y: 72,
@@ -14,11 +11,10 @@ const STAGES = [
     cost: { energy: 12, hunger: 5, thirst: 9 }
   },
   {
-    id: 2,
-    label: "Caza · Jabalí",
-    prompt: "Muévete hasta el jabalí y pulsa el aviso para conseguir carne.",
+    id: "boar",
+    label: "Cazar al jabalí",
+    prompt: "Caza al jabalí para conseguir carne.",
     clipSrc: "assets/etapa2_jabali.mp4",
-    icon: "🐗",
     location: "Jabalí",
     x: 76,
     y: 70,
@@ -26,11 +22,10 @@ const STAGES = [
     cost: { energy: 16, hunger: 8, thirst: 13 }
   },
   {
-    id: 3,
-    label: "Caza · Ciervo",
-    prompt: "Muévete hasta el ciervo y pulsa el aviso para conseguir comida.",
+    id: "deer",
+    label: "Cazar al ciervo",
+    prompt: "Caza al ciervo para conseguir comida.",
     clipSrc: "assets/etapa3_ciervo.mp4",
-    icon: "🦌",
     location: "Ciervo",
     x: 51,
     y: 23,
@@ -38,11 +33,10 @@ const STAGES = [
     cost: { energy: 20, hunger: 10, thirst: 16 }
   },
   {
-    id: 4,
-    label: "Fuego · Cocinar",
-    prompt: "Llega a la fogata y pulsa el aviso para cocinar y recuperar hambre.",
+    id: "cook",
+    label: "Cocinar en la fogata",
+    prompt: "Cocina en la fogata para preparar comida y recuperar fuerzas.",
     clipSrc: "assets/etapa4_cocinar.mp4",
-    icon: "🔥",
     location: "Fogata",
     x: 20,
     y: 25,
@@ -50,11 +44,10 @@ const STAGES = [
     cost: { energy: 8, hunger: -30, thirst: 5 }
   },
   {
-    id: 5,
-    label: "Refugio · Construir",
-    prompt: "Llega al claro y pulsa el aviso para construir un refugio.",
+    id: "shelter",
+    label: "Construir un refugio",
+    prompt: "Construye un refugio para protegerte.",
     clipSrc: "assets/etapa5_refugio.mp4",
-    icon: "🛖",
     location: "Refugio",
     x: 78,
     y: 24,
@@ -62,11 +55,10 @@ const STAGES = [
     cost: { energy: 8, hunger: 6, thirst: 7 }
   },
   {
-    id: 6,
-    label: "Agua · Descanso",
-    prompt: "Llega al manantial y pulsa el aviso para beber y descansar.",
+    id: "water",
+    label: "Beber y descansar",
+    prompt: "Bebe agua del manantial y descansa.",
     clipSrc: "assets/etapa6_bebida.mp4",
-    icon: "💧",
     location: "Manantial",
     x: 51,
     y: 75,
@@ -83,19 +75,19 @@ const hotspotBtn = document.getElementById("hotspot-btn");
 const promptText = document.getElementById("prompt-text");
 const videoLayer = document.getElementById("video-layer");
 const clipPlayer = document.getElementById("clip-player");
-const endingLayer = document.getElementById("ending-layer");
-const endingText = document.getElementById("ending-text");
 const mapArea = document.getElementById("map-area");
-const stageSpaces = document.getElementById("stage-spaces");
+const eventSpaces = document.getElementById("event-spaces");
 const player = document.getElementById("player");
-const stageTitle = document.getElementById("stage-title");
+const worldStatus = document.getElementById("world-status");
 const resources = { wood: 0, meat: 0, food: 0, water: 0, shelter: 0 };
 const survival = { energy: 100, hunger: 100, thirst: 100 };
 const playerPosition = { x: 14, y: 76 };
 const pressedDirections = new Set();
+const experiencedEvents = new Set();
 
-let stageIndex = 0;
 let isTransitioning = false;
+let nearbyEvent = null;
+let playingEvent = null;
 
 const resourceElements = {
   wood: document.getElementById("wood-count"),
@@ -111,20 +103,19 @@ const meterElements = {
   thirst: [document.getElementById("thirst-fill"), document.getElementById("thirst-value")]
 };
 
-STAGES.forEach((stage, index) => {
+EVENTS.forEach((event) => {
   const space = document.createElement("div");
-  space.className = `stage-space${index ? " locked" : " active"}`;
-  space.id = `stage-space-${stage.id}`;
-  space.style.setProperty("--x", `${stage.x}%`);
-  space.style.setProperty("--y", `${stage.y}%`);
-  space.setAttribute("aria-label", `Etapa ${stage.id}: ${stage.label}`);
+  space.className = "event-space available";
+  space.id = `event-space-${event.id}`;
+  space.style.setProperty("--x", `${event.x}%`);
+  space.style.setProperty("--y", `${event.y}%`);
+  space.setAttribute("aria-label", `Acción: ${event.label} en ${event.location}`);
   const marker = document.createElement("span");
   marker.className = "space-marker";
-  marker.textContent = stage.icon;
   const label = document.createElement("span");
-  label.textContent = `${stage.id}. ${stage.location}`;
+  label.textContent = event.location;
   space.append(marker, label);
-  stageSpaces.appendChild(space);
+  eventSpaces.appendChild(space);
 });
 
 function updateHud() {
@@ -147,31 +138,49 @@ function placePlayer() {
   player.style.top = `${playerPosition.y}%`;
 }
 
-function updateSpaceProgress() {
-  STAGES.forEach((stage, index) => {
-    const space = document.getElementById(`stage-space-${stage.id}`);
-    space.classList.toggle("active", index === stageIndex);
-    space.classList.toggle("done", index < stageIndex);
-    space.classList.toggle("locked", index > stageIndex);
+function updateEventMarkers() {
+  EVENTS.forEach((event) => {
+    const space = document.getElementById(`event-space-${event.id}`);
+    space.classList.toggle("nearby", event === nearbyEvent);
+    space.classList.toggle("experienced", experiencedEvents.has(event.id));
   });
+}
+
+function updateWorldStatus() {
+  worldStatus.textContent = `Exploración libre · ${experiencedEvents.size} situaciones vividas`;
+}
+
+function findNearbyEvent() {
+  const bounds = mapArea.getBoundingClientRect();
+  let closestEvent = null;
+  let closestDistance = 59;
+
+  EVENTS.forEach((event) => {
+    const dx = (playerPosition.x - event.x) * bounds.width / 100;
+    const dy = (playerPosition.y - event.y) * bounds.height / 100;
+    const distance = Math.hypot(dx, dy);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestEvent = event;
+    }
+  });
+  return closestEvent;
 }
 
 function updateArrivalPrompt() {
   if (isTransitioning || !world.classList.contains("active")) return;
-  const stage = STAGES[stageIndex];
-  const bounds = mapArea.getBoundingClientRect();
-  const dx = (playerPosition.x - stage.x) * bounds.width / 100;
-  const dy = (playerPosition.y - stage.y) * bounds.height / 100;
-  const arrived = Math.hypot(dx, dy) < 59;
+  nearbyEvent = findNearbyEvent();
+  updateEventMarkers();
+  hotspotBtn.classList.toggle("visible", nearbyEvent !== null);
 
-  hotspotBtn.classList.toggle("visible", arrived);
-  if (arrived) {
-    hotspotBtn.textContent = `▶ ${stage.label}`;
-    hotspotBtn.style.left = `${stage.x}%`;
-    hotspotBtn.style.top = `${stage.y}%`;
-    promptText.textContent = "¡Has llegado! Pulsa el aviso para ver la escena.";
+  if (nearbyEvent) {
+    const hasExperienced = experiencedEvents.has(nearbyEvent.id);
+    hotspotBtn.textContent = `${hasExperienced ? "↻ REPETIR" : "ACCIONAR"} · ${nearbyEvent.label}`;
+    hotspotBtn.style.left = `${nearbyEvent.x}%`;
+    hotspotBtn.style.top = `${nearbyEvent.y}%`;
+    promptText.textContent = `Estás cerca de ${nearbyEvent.location}. Pulsa el aviso para ${hasExperienced ? "repetir" : "realizar"} la acción.`;
   } else {
-    promptText.textContent = `${stage.prompt} · Flechas o WASD para moverte.`;
+    promptText.textContent = "Explora libremente y acércate a cualquier lugar · Flechas o WASD para moverte.";
   }
 }
 
@@ -233,43 +242,22 @@ document.querySelectorAll(".direction").forEach((button) => {
   button.addEventListener("lostpointercapture", release);
 });
 
-function lockGamePermanently() {
-  pressedDirections.clear();
-  localStorage.setItem(LOCK_KEY, "true");
-  world.classList.remove("active");
-  videoLayer.classList.remove("visible");
-  bootScreen.style.display = "none";
-  endingLayer.classList.add("fade-in");
-  setTimeout(() => endingText.classList.add("show"), 900);
-}
-
-if (localStorage.getItem(LOCK_KEY) === "true") {
-  lockGamePermanently();
-}
-
 startBtn.addEventListener("click", () => {
-  if (localStorage.getItem(LOCK_KEY) === "true") {
-    lockGamePermanently();
-    return;
-  }
   bootScreen.style.display = "none";
-  enterStage(0);
+  startExploration();
 });
 
-function enterStage(index) {
-  stageIndex = index;
+function startExploration() {
   isTransitioning = false;
-  const stage = STAGES[stageIndex];
-
   world.classList.add("active");
   hotspotBtn.classList.remove("visible");
-  stageTitle.textContent = `Etapa ${stage.id} de ${STAGES.length} · ${stage.label}`;
-  updateSpaceProgress();
+  updateWorldStatus();
+  updateEventMarkers();
   updateHud();
   placePlayer();
   updateArrivalPrompt();
 
-  bgStill.src = stage.clipSrc;
+  bgStill.src = EVENTS[0].clipSrc;
   bgStill.load();
   bgStill.addEventListener("loadeddata", () => {
     bgStill.currentTime = 0.1;
@@ -278,46 +266,53 @@ function enterStage(index) {
 }
 
 hotspotBtn.addEventListener("click", () => {
-  if (isTransitioning) return;
+  if (isTransitioning || !nearbyEvent) return;
   updateArrivalPrompt();
-  if (hotspotBtn.classList.contains("visible")) playStageClip(STAGES[stageIndex]);
+  if (nearbyEvent && hotspotBtn.classList.contains("visible")) playEventClip(nearbyEvent);
 });
 
-function playStageClip(stage) {
+function playEventClip(event) {
   isTransitioning = true;
+  playingEvent = event;
   pressedDirections.clear();
   hotspotBtn.classList.remove("visible");
   clipPlayer.pause();
-  clipPlayer.src = stage.clipSrc;
+  clipPlayer.src = event.clipSrc;
   clipPlayer.muted = false;
   clipPlayer.volume = 1.0;
   clipPlayer.load();
-  clipPlayer.addEventListener("ended", finishStageClip, { once: true });
+  clipPlayer.addEventListener("ended", finishEventClip, { once: true });
 
   videoLayer.classList.add("visible");
   clipPlayer.play().catch((error) => {
+    clipPlayer.removeEventListener("ended", finishEventClip);
     isTransitioning = false;
+    playingEvent = null;
     videoLayer.classList.remove("visible");
     updateArrivalPrompt();
     promptText.textContent = `No se pudo reproducir el vídeo: ${error.message}`;
   });
 }
 
-function finishStageClip() {
+function finishEventClip() {
   videoLayer.classList.remove("visible");
-  const stage = STAGES[stageIndex];
-  Object.entries(stage.reward).forEach(([name, amount]) => { resources[name] += amount; });
-  Object.entries(stage.cost).forEach(([name, amount]) => { survival[name] -= amount; });
-  updateHud();
-  promptText.textContent = "Recursos actualizados. ¡Continúa hacia la siguiente etapa!";
+  const event = playingEvent;
+  if (!event) return;
+  const firstVisit = !experiencedEvents.has(event.id);
 
   setTimeout(() => {
-    if (stageIndex + 1 < STAGES.length) {
-      playerPosition.x = stage.x;
-      playerPosition.y = stage.y;
-      enterStage(stageIndex + 1);
+    if (firstVisit) {
+      experiencedEvents.add(event.id);
+      Object.entries(event.reward).forEach(([name, amount]) => { resources[name] += amount; });
+      Object.entries(event.cost).forEach(([name, amount]) => { survival[name] -= amount; });
+      updateHud();
+      updateWorldStatus();
+      promptText.textContent = `${event.prompt} Recursos actualizados.`;
     } else {
-      lockGamePermanently();
+      promptText.textContent = `Has repetido: ${event.label}. La recompensa solo se obtiene la primera vez.`;
     }
+    playingEvent = null;
+    isTransitioning = false;
+    updateArrivalPrompt();
   }, 750);
 }
