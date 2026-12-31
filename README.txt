@@ -7,6 +7,11 @@ Contenido del paquete:
 - extraer_clips.bat  : Script para Windows (requiere ffmpeg)
 - README.txt         : Estas instrucciones
 
+Cómo jugar:
+- Muévete con las flechas del teclado o WASD; en móvil, usa las flechas en pantalla.
+- Llega al espacio iluminado y pulsa el aviso para ver el vídeo de esa etapa.
+- Reúne madera, carne, comida, agua y refugio; observa también las barras de energía, hambre y sed.
+
 Como ejecutarlo:
 1. Coloca tu video original (Screenrecorder-2026-12-30-22-14-19-301-1.mp4) en esta misma carpeta.
 2. Ejecuta extraer_clips.sh o extraer_clips.bat para crear la carpeta assets/ con los 6 clips.

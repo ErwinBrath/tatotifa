@@ -181,6 +181,7 @@
 
     #ending-text.show { opacity: 1; }
   </style>
+  <link rel="stylesheet" href="assets/game.css" />
 </head>
 <body>
   <div id="game">
@@ -195,8 +196,47 @@
     <div id="world">
       <video id="bg-still" muted playsinline preload="auto"></video>
       <div class="vignette"></div>
-      <button id="hotspot-btn" class="hotspot"></button>
+      <div class="top-hud" aria-label="Recursos">
+        <div class="resource"><span class="resource-icon">🪵</span><span>Madera</span><strong id="wood-count">0</strong></div>
+        <div class="resource"><span class="resource-icon">🍖</span><span>Carne</span><strong id="meat-count">0</strong></div>
+        <div class="resource"><span class="resource-icon">🍲</span><span>Comida</span><strong id="food-count">0</strong></div>
+        <div class="resource"><span class="resource-icon">💧</span><span>Agua</span><strong id="water-count">0</strong></div>
+        <div class="resource"><span class="resource-icon">🏠</span><span>Refugio</span><strong id="shelter-count">0</strong></div>
+      </div>
+      <div class="survival-hud" aria-label="Estado del personaje">
+        <div class="meter" data-meter="energy"><span>Energía</span><div class="meter-track"><span class="meter-fill" id="energy-fill"></span></div><span class="meter-value" id="energy-value">100%</span></div>
+        <div class="meter" data-meter="hunger"><span>Hambre</span><div class="meter-track"><span class="meter-fill" id="hunger-fill"></span></div><span class="meter-value" id="hunger-value">100%</span></div>
+        <div class="meter" data-meter="thirst"><span>Sed</span><div class="meter-track"><span class="meter-fill" id="thirst-fill"></span></div><span class="meter-value" id="thirst-value">100%</span></div>
+      </div>
+      <div id="stage-title"></div>
+      <div id="map-area">
+        <div id="stage-spaces"></div>
+        <div id="player" role="img" aria-label="Personaje principal">
+          <svg viewBox="0 0 16 20" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="5" y="0" width="6" height="2" fill="#3a2418"/>
+            <rect x="3" y="2" width="10" height="4" fill="#302016"/>
+            <rect x="4" y="5" width="8" height="4" fill="#d39b68"/>
+            <rect x="5" y="6" width="1" height="1" fill="#302016"/>
+            <rect x="10" y="6" width="1" height="1" fill="#302016"/>
+            <rect x="2" y="9" width="12" height="6" fill="#547843"/>
+            <rect x="0" y="10" width="3" height="5" fill="#d39b68"/>
+            <rect x="13" y="10" width="3" height="5" fill="#d39b68"/>
+            <rect x="5" y="11" width="6" height="4" fill="#8e6338"/>
+            <rect x="4" y="15" width="3" height="3" fill="#51402c"/>
+            <rect x="9" y="15" width="3" height="3" fill="#51402c"/>
+            <rect x="3" y="18" width="4" height="2" fill="#28231d"/>
+            <rect x="9" y="18" width="4" height="2" fill="#28231d"/>
+          </svg>
+        </div>
+        <button id="hotspot-btn" class="hotspot" type="button"></button>
+      </div>
       <div id="prompt-text" class="prompt-subtle"></div>
+      <div id="direction-pad" aria-label="Controles de movimiento">
+        <button class="direction" data-direction="up" type="button" aria-label="Mover arriba">▲</button>
+        <button class="direction" data-direction="left" type="button" aria-label="Mover a la izquierda">◀</button>
+        <button class="direction" data-direction="down" type="button" aria-label="Mover abajo">▼</button>
+        <button class="direction" data-direction="right" type="button" aria-label="Mover a la derecha">▶</button>
+      </div>
     </div>
 
     <div id="video-layer">
@@ -208,160 +248,6 @@
     </div>
   </div>
 
-  <script>
-    const LOCK_KEY = "jabali_game_v1_locked";
-
-    const STAGES = [
-      {
-        id: 1,
-        label: "Hacha · Talar el árbol",
-        prompt: "Haz clic sobre el árbol para talarlo",
-        clicksRequired: 3,
-        clipSrc: "assets/etapa1_arbol.mp4",
-        mode: "chop"
-      },
-      {
-        id: 2,
-        label: "Acercarse al jabalí",
-        prompt: "Identifica y haz clic sobre el jabalí",
-        clicksRequired: 1,
-        clipSrc: "assets/etapa2_jabali.mp4",
-        mode: "boar"
-      },
-      {
-        id: 3,
-        label: "Arco · Disparar al ciervo",
-        prompt: "Apunta y haz clic para disparar al ciervo",
-        clicksRequired: 1,
-        clipSrc: "assets/etapa3_ciervo.mp4",
-        mode: "bow"
-      },
-      {
-        id: 4,
-        label: "Fuego · Cocinar la carne",
-        prompt: "Coloca la sartén sobre el fuego",
-        clicksRequired: 1,
-        clipSrc: "assets/etapa4_cocinar.mp4",
-        mode: "cook",
-        autoClip: true
-      },
-      {
-        id: 5,
-        label: "Refugio · Construir cabaña",
-        prompt: "Levantar el refugio de madera",
-        clicksRequired: 1,
-        clipSrc: "assets/etapa5_refugio.mp4",
-        mode: "build",
-        autoClip: true
-      },
-      {
-        id: 6,
-        label: "Descanso · Interior del refugio",
-        prompt: "Entrar al refugio y descansar",
-        clicksRequired: 1,
-        clipSrc: "assets/etapa6_bebida.mp4",
-        mode: "drink",
-        autoClip: true
-      }
-    ];
-
-    const bootScreen = document.getElementById("boot-screen");
-    const startBtn = document.getElementById("start-btn");
-    const world = document.getElementById("world");
-    const bgStill = document.getElementById("bg-still");
-    const hotspotBtn = document.getElementById("hotspot-btn");
-    const promptText = document.getElementById("prompt-text");
-    const videoLayer = document.getElementById("video-layer");
-    const clipPlayer = document.getElementById("clip-player");
-    const endingLayer = document.getElementById("ending-layer");
-    const endingText = document.getElementById("ending-text");
-
-    let stageIndex = 0;
-    let stageClicks = 0;
-    let isTransitioning = false;
-
-    function lockGamePermanently() {
-      localStorage.setItem(LOCK_KEY, "true");
-      world.classList.remove("active");
-      videoLayer.classList.remove("visible");
-      bootScreen.style.display = "none";
-      endingLayer.classList.add("fade-in");
-      setTimeout(() => endingText.classList.add("show"), 900);
-    }
-
-    if (localStorage.getItem(LOCK_KEY) === "true") {
-      lockGamePermanently();
-    }
-
-    startBtn.addEventListener("click", () => {
-      if (localStorage.getItem(LOCK_KEY) === "true") {
-        lockGamePermanently();
-        return;
-      }
-      bootScreen.style.display = "none";
-      enterStage(0);
-    });
-
-    function enterStage(index) {
-      stageIndex = index;
-      stageClicks = 0;
-      isTransitioning = false;
-      const stage = STAGES[stageIndex];
-
-      world.classList.add("active");
-      hotspotBtn.textContent = stage.label;
-      promptText.textContent = stage.prompt;
-
-      bgStill.src = stage.clipSrc;
-      bgStill.load();
-      bgStill.addEventListener("loadeddata", () => {
-        bgStill.currentTime = 0.1;
-        bgStill.pause();
-      }, { once: true });
-
-      if (stage.autoClip) {
-        setTimeout(() => playStageClip(stage), 650);
-      }
-    }
-
-    hotspotBtn.addEventListener("click", () => {
-      if (isTransitioning) return;
-      const stage = STAGES[stageIndex];
-      stageClicks += 1;
-
-      if (stage.mode === "chop" && stageClicks < stage.clicksRequired) {
-        hotspotBtn.textContent = `Hacha · Golpes ${stageClicks}/${stage.clicksRequired}`;
-        return;
-      }
-
-      playStageClip(stage);
-    });
-
-    function playStageClip(stage) {
-      isTransitioning = true;
-      clipPlayer.pause();
-      clipPlayer.src = stage.clipSrc;
-      clipPlayer.muted = false;
-      clipPlayer.volume = 1.0;
-      clipPlayer.load();
-
-      clipPlayer.addEventListener("ended", finishStageClip, { once: true });
-
-      videoLayer.classList.add("visible");
-      clipPlayer.play().catch(() => {});
-    }
-
-    function finishStageClip() {
-      videoLayer.classList.remove("visible");
-
-      setTimeout(() => {
-        if (stageIndex + 1 < STAGES.length) {
-          enterStage(stageIndex + 1);
-        } else {
-          lockGamePermanently();
-        }
-      }, 750);
-    }
-  </script>
+  <script src="assets/game.js"></script>
 </body>
 </html>
