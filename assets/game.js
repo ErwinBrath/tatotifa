@@ -1,4 +1,4 @@
-const LOCK_KEY = "jabali_game_v1_locked";
+const LOCK_KEY = "jabali_game_v2_locked";
 
 const STAGES = [
   {
