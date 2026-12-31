@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervivencia — Capítulo 1</title>
+  <style>
+    :root {
+      --bg: #0b0d0a;
+      --fg: #f3f1ec;
+      --muted: rgba(243, 241, 236, 0.72);
+      --accent: #c79a5b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Georgia", "Times New Roman", serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 35%, #1d261b 0%, #090c08 78%);
+    }
+
+    #world {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #world.active { display: flex; }
+
+    #bg-still {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.62) contrast(1.08) saturate(0.95);
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.78) 100%);
+      pointer-events: none;
+    }
+
+    .hotspot {
+      position: relative;
+      z-index: 2;
+      padding: 16px 26px;
+      border: 1px solid rgba(243, 241, 236, 0.45);
+      background: rgba(12, 16, 11, 0.68);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hotspot:hover {
+      transform: scale(1.04);
+      border-color: var(--accent);
+      background: rgba(24, 29, 20, 0.85);
+    }
+
+    .prompt-subtle {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-size: 0.9rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    #video-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #video-layer.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    #boot-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #090b08;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #boot-screen h1 {
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      padding: 12px 28px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: rgba(199, 154, 91, 0.18); }
+
+    #ending-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 2.4s ease;
+    }
+
+    #ending-layer.fade-in {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #ending-text {
+      color: #fff;
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      letter-spacing: 0.28em;
+      opacity: 0;
+      transition: opacity 1.4s ease;
+    }
+
+    #ending-text.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="boot-screen">
+      <h1>Bosque — Primera Entrega</h1>
+      <p style="color: var(--muted); max-width: 520px; line-height: 1.6;">
+        Asegúrate de tener la carpeta <strong>assets/</strong> con los 6 clips extraídos junto a este archivo.
+      </p>
+      <button id="start-btn" class="btn-primary">Iniciar</button>
+    </div>
+
+    <div id="world">
+      <video id="bg-still" muted playsinline preload="auto"></video>
+      <div class="vignette"></div>
+      <button id="hotspot-btn" class="hotspot"></button>
+      <div id="prompt-text" class="prompt-subtle"></div>
+    </div>
+
+    <div id="video-layer">
+      <video id="clip-player" playsinline preload="auto"></video>
+    </div>
+
+    <div id="ending-layer">
+      <div id="ending-text">CONTINUARÁ…</div>
+    </div>
+  </div>
+
+  <script>
+    const LOCK_KEY = "jabali_game_v1_locked";
+
+    const STAGES = [
+      {
+        id: 1,
+        label: "Hacha · Talar el árbol",
+        prompt: "Haz clic sobre el árbol para talarlo",
+        clicksRequired: 3,
+        clipSrc: "assets/etapa1_arbol.mp4",
+        mode: "chop"
+      },
+      {
+        id: 2,
+        label: "Acercarse al jabalí",
+        prompt: "Identifica y haz clic sobre el jabalí",
+        clicksRequired: 1,
+        clipSrc: "assets/etapa2_jabali.mp4",
+        mode: "boar"
+      },
+      {
+        id: 3,
+        label: "Arco · Disparar al ciervo",
+        prompt: "Apunta y haz clic para disparar al ciervo",
+        clicksRequired: 1,
+        clipSrc: "assets/etapa3_ciervo.mp4",
+        mode: "bow"
+      },
+      {
+        id: 4,
+        label: "Fuego · Cocinar la carne",
+        prompt: "Coloca la sartén sobre el fuego",
+        clicksRequired: 1,
+        clipSrc: "assets/etapa4_cocinar.mp4",
+        mode: "cook",
+        autoClip: true
+      },
+      {
+        id: 5,
+        label: "Refugio · Construir cabaña",
+        prompt: "Levantar el refugio de madera",
+        clicksRequired: 1,
+        clipSrc: "assets/etapa5_refugio.mp4",
+        mode: "build",
+        autoClip: true
+      },
+      {
+        id: 6,
+        label: "Descanso · Interior del refugio",
+        prompt: "Entrar al refugio y descansar",
+        clicksRequired: 1,
+        clipSrc: "assets/etapa6_bebida.mp4",
+        mode: "drink",
+        autoClip: true
+      }
+    ];
+
+    const bootScreen = document.getElementById("boot-screen");
+    const startBtn = document.getElementById("start-btn");
+    const world = document.getElementById("world");
+    const bgStill = document.getElementById("bg-still");
+    const hotspotBtn = document.getElementById("hotspot-btn");
+    const promptText = document.getElementById("prompt-text");
+    const videoLayer = document.getElementById("video-layer");
+    const clipPlayer = document.getElementById("clip-player");
+    const endingLayer = document.getElementById("ending-layer");
+    const endingText = document.getElementById("ending-text");
+
+    let stageIndex = 0;
+    let stageClicks = 0;
+    let isTransitioning = false;
+
+    function lockGamePermanently() {
+      localStorage.setItem(LOCK_KEY, "true");
+      world.classList.remove("active");
+      videoLayer.classList.remove("visible");
+      bootScreen.style.display = "none";
+      endingLayer.classList.add("fade-in");
+      setTimeout(() => endingText.classList.add("show"), 900);
+    }
+
+    if (localStorage.getItem(LOCK_KEY) === "true") {
+      lockGamePermanently();
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (localStorage.getItem(LOCK_KEY) === "true") {
+        lockGamePermanently();
+        return;
+      }
+      bootScreen.style.display = "none";
+      enterStage(0);
+    });
+
+    function enterStage(index) {
+      stageIndex = index;
+      stageClicks = 0;
+      isTransitioning = false;
+      const stage = STAGES[stageIndex];
+
+      world.classList.add("active");
+      hotspotBtn.textContent = stage.label;
+      promptText.textContent = stage.prompt;
+
+      bgStill.src = stage.clipSrc;
+      bgStill.load();
+      bgStill.addEventListener("loadeddata", () => {
+        bgStill.currentTime = 0.1;
+        bgStill.pause();
+      }, { once: true });
+
+      if (stage.autoClip) {
+        setTimeout(() => playStageClip(stage), 650);
+      }
+    }
+
+    hotspotBtn.addEventListener("click", () => {
+      if (isTransitioning) return;
+      const stage = STAGES[stageIndex];
+      stageClicks += 1;
+
+      if (stage.mode === "chop" && stageClicks < stage.clicksRequired) {
+        hotspotBtn.textContent = `Hacha · Golpes ${stageClicks}/${stage.clicksRequired}`;
+        return;
+      }
+
+      playStageClip(stage);
+    });
+
+    function playStageClip(stage) {
+      isTransitioning = true;
+      clipPlayer.pause();
+      clipPlayer.src = stage.clipSrc;
+      clipPlayer.muted = false;
+      clipPlayer.volume = 1.0;
+      clipPlayer.load();
+
+      clipPlayer.addEventListener("ended", finishStageClip, { once: true });
+
+      videoLayer.classList.add("visible");
+      clipPlayer.play().catch(() => {});
+    }
+
+    function finishStageClip() {
+      videoLayer.classList.remove("visible");
+
+      setTimeout(() => {
+        if (stageIndex + 1 < STAGES.length) {
+          enterStage(stageIndex + 1);
+        } else {
+          lockGamePermanently();
+        }
+      }, 750);
+    }
+  </script>
+</body>
+</html>
