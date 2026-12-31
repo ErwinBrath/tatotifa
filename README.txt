@@ -13,3 +13,7 @@ Como ejecutarlo:
 3. Inicia un servidor local en esta carpeta:
      python3 -m http.server
 4. Abre http://localhost:8000 en tu navegador.
+
+Publicación en GitHub Pages:
+- El sitio se publica desde la carpeta docs/ de la rama main.
+- URL: https://erwinbrath.github.io/tatotifa/
