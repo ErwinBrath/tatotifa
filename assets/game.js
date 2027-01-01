@@ -76,9 +76,12 @@ const promptText = document.getElementById("prompt-text");
 const videoLayer = document.getElementById("video-layer");
 const clipPlayer = document.getElementById("clip-player");
 const mapArea = document.getElementById("map-area");
+const mapWorld = document.getElementById("map-world");
 const eventSpaces = document.getElementById("event-spaces");
 const player = document.getElementById("player");
 const worldStatus = document.getElementById("world-status");
+const resourcesHud = document.getElementById("resources-hud");
+const survivalHud = document.getElementById("survival-hud");
 const resources = { wood: 0, meat: 0, food: 0, water: 0, shelter: 0 };
 const survival = { energy: 100, hunger: 100, thirst: 100 };
 const playerPosition = { x: 14, y: 76 };
@@ -88,6 +91,18 @@ const experiencedEvents = new Set();
 let isTransitioning = false;
 let nearbyEvent = null;
 let playingEvent = null;
+
+const compactHud = window.matchMedia("(max-width: 640px)");
+resourcesHud.open = !compactHud.matches;
+survivalHud.open = !compactHud.matches;
+
+[resourcesHud, survivalHud].forEach((hud) => {
+  hud.addEventListener("toggle", () => {
+    if (!compactHud.matches || !hud.open) return;
+    const otherHud = hud === resourcesHud ? survivalHud : resourcesHud;
+    otherHud.open = false;
+  });
+});
 
 const resourceElements = {
   wood: document.getElementById("wood-count"),
@@ -136,6 +151,25 @@ function updateHud() {
 function placePlayer() {
   player.style.left = `${playerPosition.x}%`;
   player.style.top = `${playerPosition.y}%`;
+  updateCamera();
+}
+
+function updateCamera() {
+  const viewportWidth = mapArea.clientWidth;
+  const viewportHeight = mapArea.clientHeight;
+  const worldWidth = mapWorld.offsetWidth;
+  const worldHeight = mapWorld.offsetHeight;
+  if (!viewportWidth || !viewportHeight || !worldWidth || !worldHeight) return;
+
+  const offsetX = Math.max(
+    viewportWidth - worldWidth,
+    Math.min(0, viewportWidth / 2 - playerPosition.x / 100 * worldWidth)
+  );
+  const offsetY = Math.max(
+    viewportHeight - worldHeight,
+    Math.min(0, viewportHeight / 2 - playerPosition.y / 100 * worldHeight)
+  );
+  mapWorld.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
 }
 
 function updateEventMarkers() {
@@ -151,13 +185,14 @@ function updateWorldStatus() {
 }
 
 function findNearbyEvent() {
-  const bounds = mapArea.getBoundingClientRect();
+  const worldWidth = mapWorld.offsetWidth;
+  const worldHeight = mapWorld.offsetHeight;
   let closestEvent = null;
   let closestDistance = 59;
 
   EVENTS.forEach((event) => {
-    const dx = (playerPosition.x - event.x) * bounds.width / 100;
-    const dy = (playerPosition.y - event.y) * bounds.height / 100;
+    const dx = (playerPosition.x - event.x) * worldWidth / 100;
+    const dy = (playerPosition.y - event.y) * worldHeight / 100;
     const distance = Math.hypot(dx, dy);
     if (distance < closestDistance) {
       closestDistance = distance;
@@ -176,7 +211,7 @@ function updateArrivalPrompt() {
   if (nearbyEvent) {
     const hasExperienced = experiencedEvents.has(nearbyEvent.id);
     hotspotBtn.textContent = `${hasExperienced ? "↻ REPETIR" : "ACCIONAR"} · ${nearbyEvent.label}`;
-    hotspotBtn.style.left = `${nearbyEvent.x}%`;
+    hotspotBtn.style.left = `clamp(120px, ${nearbyEvent.x}%, calc(100% - 120px))`;
     hotspotBtn.style.top = `${nearbyEvent.y}%`;
     promptText.textContent = `Estás cerca de ${nearbyEvent.location}. Pulsa el aviso para ${hasExperienced ? "repetir" : "realizar"} la acción.`;
   } else {
@@ -186,12 +221,13 @@ function updateArrivalPrompt() {
 
 function movePlayer(direction, distance) {
   if (!world.classList.contains("active") || isTransitioning) return;
-  const bounds = mapArea.getBoundingClientRect();
-  if (!bounds.width || !bounds.height) return;
+  const worldWidth = mapWorld.offsetWidth;
+  const worldHeight = mapWorld.offsetHeight;
+  if (!worldWidth || !worldHeight) return;
   const horizontal = direction === "left" ? -1 : direction === "right" ? 1 : 0;
   const vertical = direction === "up" ? -1 : direction === "down" ? 1 : 0;
-  playerPosition.x = Math.max(4, Math.min(96, playerPosition.x + horizontal * distance / bounds.width * 100));
-  playerPosition.y = Math.max(7, Math.min(93, playerPosition.y + vertical * distance / bounds.height * 100));
+  playerPosition.x = Math.max(4, Math.min(96, playerPosition.x + horizontal * distance / worldWidth * 100));
+  playerPosition.y = Math.max(7, Math.min(93, playerPosition.y + vertical * distance / worldHeight * 100));
   placePlayer();
   updateArrivalPrompt();
 }
@@ -227,6 +263,10 @@ document.addEventListener("keyup", (event) => {
   if (direction) pressedDirections.delete(direction);
 });
 window.addEventListener("blur", () => pressedDirections.clear());
+window.addEventListener("resize", () => {
+  placePlayer();
+  updateArrivalPrompt();
+});
 
 document.querySelectorAll(".direction").forEach((button) => {
   const direction = button.dataset.direction;

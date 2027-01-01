@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Supervivencia — Exploración libre</title>
   <style>
     :root {
@@ -154,7 +154,7 @@
     .btn-primary:hover { background: rgba(199, 154, 91, 0.18); }
 
   </style>
-  <link rel="stylesheet" href="assets/game.css?v=6" />
+  <link rel="stylesheet" href="assets/game.css?v=8" />
 </head>
 <body>
   <div id="game">
@@ -170,20 +170,27 @@
     <div id="world">
       <video id="bg-still" muted playsinline preload="auto"></video>
       <div class="vignette"></div>
-      <div class="top-hud" aria-label="Recursos">
-        <div class="resource"><span class="resource-icon">🪵</span><span>Madera</span><strong id="wood-count">0</strong></div>
-        <div class="resource"><span class="resource-icon">🍖</span><span>Carne</span><strong id="meat-count">0</strong></div>
-        <div class="resource"><span class="resource-icon">🍲</span><span>Comida</span><strong id="food-count">0</strong></div>
-        <div class="resource"><span class="resource-icon">💧</span><span>Agua</span><strong id="water-count">0</strong></div>
-        <div class="resource"><span class="resource-icon">🏠</span><span>Refugio</span><strong id="shelter-count">0</strong></div>
-      </div>
-      <div class="survival-hud" aria-label="Estado del personaje">
-        <div class="meter" data-meter="energy"><span>Energía</span><div class="meter-track"><span class="meter-fill" id="energy-fill"></span></div><span class="meter-value" id="energy-value">100%</span></div>
-        <div class="meter" data-meter="hunger"><span>Hambre</span><div class="meter-track"><span class="meter-fill" id="hunger-fill"></span></div><span class="meter-value" id="hunger-value">100%</span></div>
-        <div class="meter" data-meter="thirst"><span>Sed</span><div class="meter-track"><span class="meter-fill" id="thirst-fill"></span></div><span class="meter-value" id="thirst-value">100%</span></div>
-      </div>
+      <details class="top-hud" id="resources-hud" open>
+        <summary>🎒 Recursos</summary>
+        <div class="hud-content resource-content" aria-label="Recursos">
+          <div class="resource"><span class="resource-icon">🪵</span><span>Madera</span><strong id="wood-count">0</strong></div>
+          <div class="resource"><span class="resource-icon">🍖</span><span>Carne</span><strong id="meat-count">0</strong></div>
+          <div class="resource"><span class="resource-icon">🍲</span><span>Comida</span><strong id="food-count">0</strong></div>
+          <div class="resource"><span class="resource-icon">💧</span><span>Agua</span><strong id="water-count">0</strong></div>
+          <div class="resource"><span class="resource-icon">🏠</span><span>Refugio</span><strong id="shelter-count">0</strong></div>
+        </div>
+      </details>
+      <details class="survival-hud" id="survival-hud" open>
+        <summary>❤️ Estado</summary>
+        <div class="hud-content meter-content" aria-label="Estado del personaje">
+          <div class="meter" data-meter="energy"><span>Energía</span><div class="meter-track"><span class="meter-fill" id="energy-fill"></span></div><span class="meter-value" id="energy-value">100%</span></div>
+          <div class="meter" data-meter="hunger"><span>Hambre</span><div class="meter-track"><span class="meter-fill" id="hunger-fill"></span></div><span class="meter-value" id="hunger-value">100%</span></div>
+          <div class="meter" data-meter="thirst"><span>Sed</span><div class="meter-track"><span class="meter-fill" id="thirst-fill"></span></div><span class="meter-value" id="thirst-value">100%</span></div>
+        </div>
+      </details>
       <div id="world-status"></div>
       <div id="map-area">
+        <div id="map-world">
         <svg id="forest-art" viewBox="0 0 1000 500" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
           <defs>
             <pattern id="groundGrid" width="50" height="50" patternUnits="userSpaceOnUse">
@@ -344,6 +351,7 @@
           </svg>
         </div>
         <button id="hotspot-btn" class="hotspot" type="button"></button>
+        </div>
       </div>
       <div id="prompt-text" class="prompt-subtle"></div>
       <div id="direction-pad" aria-label="Controles de movimiento">
@@ -360,6 +368,6 @@
 
   </div>
 
-  <script src="assets/game.js?v=6"></script>
+  <script src="assets/game.js?v=8"></script>
 </body>
 </html>

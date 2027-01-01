@@ -41,6 +41,16 @@
   font-family: Arial, sans-serif;
 }
 
+.top-hud > summary,
+.survival-hud > summary {
+  display: none;
+}
+
+.hud-content {
+  display: flex;
+  align-items: center;
+}
+
 .resource {
   display: flex;
   align-items: center;
@@ -67,6 +77,8 @@
   justify-content: center;
   font-family: Arial, sans-serif;
 }
+
+.meter-content { width: 100%; }
 
 .meter {
   display: grid;
@@ -124,6 +136,16 @@
     inset 0 0 0 2px #c48c50,
     inset 0 0 18px #0d2419,
     0 5px 18px #0008;
+}
+
+#map-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 140%;
+  height: 140%;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 #forest-art {
@@ -256,6 +278,8 @@
   touch-action: none;
 }
 
+button, summary { -webkit-tap-highlight-color: transparent; }
+
 .direction {
   border: 1px solid #d8c78e;
   border-radius: 7px;
@@ -273,13 +297,170 @@
 .direction[data-direction="down"] { grid-column: 2; grid-row: 2; }
 .direction[data-direction="right"] { grid-column: 3; grid-row: 2; }
 
-@media (max-width: 520px) {
-  .top-hud { gap: 5px 8px; padding: 7px; }
-  .resource { min-width: 66px; font-size: 0.72rem; }
-  .survival-hud { top: 83px; gap: 5px; }
-  .meter { grid-template-columns: auto minmax(35px, 1fr) 28px; gap: 4px; font-size: 0.63rem; }
-  #world-status { top: 121px; width: calc(100% - 20px); font-size: 0.72rem; }
-  #map-area { inset: 151px 8px 136px; }
-  .space-marker { width: 1px; height: 1px; }
-  .event-space { font-size: 0.6rem; }
+@media (max-width: 640px) {
+  html, body, #game { height: 100%; height: 100dvh; }
+  #world { height: 100%; height: 100dvh; }
+
+  .top-hud,
+  .survival-hud {
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    right: auto;
+    width: auto;
+    max-width: calc(50% - 14px);
+    min-height: 0;
+    padding: 0;
+    transform: none;
+    border: 2px solid #a97743;
+    border-radius: 5px;
+    background: #583b29f5;
+    box-shadow: inset 0 0 0 1px #d2a15c, 0 3px 10px #0009;
+    z-index: 6;
+  }
+
+  .survival-hud {
+    left: auto;
+    right: 8px;
+  }
+
+  .top-hud > summary,
+  .survival-hud > summary {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 9px;
+    color: #fff1c8;
+    font: 700 0.73rem Arial, sans-serif;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  .top-hud > summary::-webkit-details-marker,
+  .survival-hud > summary::-webkit-details-marker { display: none; }
+
+  .top-hud > summary::after,
+  .survival-hud > summary::after {
+    content: "▾";
+    color: #edcf86;
+    font-size: 0.7rem;
+  }
+
+  .top-hud[open] > summary::after,
+  .survival-hud[open] > summary::after { content: "▴"; }
+
+  .hud-content {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    display: grid;
+    width: min(225px, calc(100vw - 28px));
+    padding: 9px;
+    border: 2px solid #a97743;
+    border-radius: 5px;
+    background: #35271ff5;
+    box-shadow: 0 4px 12px #000a;
+  }
+
+  .meter-content {
+    right: 0;
+    left: auto;
+    width: min(205px, calc(100vw - 28px));
+  }
+
+  .resource-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 2px; }
+  .resource {
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 4px;
+    border: 0;
+    color: #f8edd2;
+    font-size: 0.7rem;
+  }
+  .resource-icon { font-size: 0.88rem; }
+  .resource strong { margin-left: auto; font-size: 0.78rem; }
+
+  .meter {
+    grid-template-columns: 48px minmax(30px, 1fr) 30px;
+    max-width: none;
+    gap: 5px;
+    font-size: 0.68rem;
+  }
+  .meter + .meter { margin-top: 9px; }
+
+  #world-status {
+    top: max(58px, calc(env(safe-area-inset-top) + 50px));
+    width: calc(100% - 20px);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+  }
+
+  #map-area {
+    top: max(88px, calc(env(safe-area-inset-top) + 80px));
+    right: 8px;
+    left: 8px;
+    bottom: auto;
+    width: auto;
+    height: min(calc((100vw - 16px) / 2), 34dvh);
+    min-height: 150px;
+    max-height: 260px;
+    aspect-ratio: 2 / 1;
+    border-width: 3px;
+  }
+
+  .event-space { font-size: 0.58rem; }
+  .event-space > span:last-child { min-width: 54px; padding: 3px 5px 2px; font-size: 0.58rem; }
+
+  #player { width: 32px; height: 44px; }
+
+  .hotspot {
+    max-width: calc(100vw - 32px);
+    padding: 9px 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.01em;
+    white-space: normal;
+  }
+
+  #prompt-text {
+    top: calc(max(88px, calc(env(safe-area-inset-top) + 80px)) + min(calc((100vw - 16px) / 2), 34dvh) + 12px);
+    bottom: auto;
+    width: calc(100% - 24px);
+    font-size: 0.7rem;
+    line-height: 1.35;
+    letter-spacing: 0.03em;
+  }
+
+  #direction-pad {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, 50px);
+    grid-template-rows: repeat(2, 42px);
+    gap: 4px;
+  }
+
+  .direction { min-width: 48px; min-height: 42px; font-size: 1.15rem; }
+}
+
+@media (max-width: 380px) {
+  .top-hud, .survival-hud { max-width: calc(50% - 12px); }
+  .top-hud > summary, .survival-hud > summary { gap: 3px; padding: 6px; font-size: 0.67rem; }
+  #world-status { font-size: 0.59rem; }
+  #prompt-text { font-size: 0.65rem; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .top-hud, .survival-hud { top: max(5px, env(safe-area-inset-top)); }
+  .top-hud:not([open]) > summary,
+  .survival-hud:not([open]) > summary { min-height: 36px; }
+  #world-status { top: 54px; font-size: 0.65rem; }
+  #map-area { top: 78px; right: 8px; bottom: 100px; left: 8px; min-height: 0; max-height: none; height: auto; }
+  #prompt-text { top: auto; bottom: 80px; font-size: 0.68rem; }
+  #direction-pad { right: 12px; bottom: 6px; left: auto; transform: none; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 34px); }
+  .direction { min-width: 40px; min-height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
