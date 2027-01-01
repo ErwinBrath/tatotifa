@@ -7,22 +7,7 @@
     linear-gradient(145deg, #263b25, #17281c 52%, #283b27);
 }
 
-.event-space.experienced .space-marker::after {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  width: 15px;
-  height: 15px;
-  place-items: center;
-  border: 1px solid #17281c;
-  border-radius: 50%;
-  background: #91c876;
-  color: #142012;
-  content: "✓";
-  font: 700 0.62rem Arial, sans-serif;
-  text-shadow: none;
-}
+.event-space.experienced .space-marker::after { content: none; display: none; }
 
 #bg-still { opacity: 0.12; }
 .vignette { background: radial-gradient(circle at center, transparent 34%, rgba(0, 0, 0, 0.52) 100%); }
@@ -158,33 +143,29 @@
   transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
+.event-space > span:last-child { display: none; }
+
 .space-marker {
   position: relative;
   display: grid;
-  width: 72px;
-  height: 54px;
-  border: 3px solid #ffe36a;
-  border-radius: 48%;
-  background: rgba(255, 233, 104, 0.05);
-  box-shadow:
-    inset 0 0 12px #fff29a66,
-    0 0 0 3px #fff0a044,
-    0 0 12px #ffe36a99;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   pointer-events: none;
 }
 
 .event-space.nearby .space-marker {
-  border-color: #ffe17e;
-  box-shadow:
-    inset 0 0 14px #fff29a88,
-    0 0 0 6px #ffe17e35,
-    0 0 22px #ffe17ecc;
-  animation: space-pulse 1.5s ease-in-out infinite;
+  border: 0;
+  box-shadow: none;
+  animation: none;
 }
 
 .event-space.experienced { opacity: 0.72; }
-.event-space.experienced .space-marker { border-color: #91c876; }
-.event-space.experienced.nearby .space-marker { border-color: #ffe17e; }
+.event-space.experienced .space-marker { border: 0; }
+.event-space.experienced.nearby .space-marker { border: 0; }
 
 @keyframes space-pulse {
   50% { box-shadow: 0 0 0 9px #ffe17e16, 0 0 22px #ffe17eaa; }
@@ -279,6 +260,6 @@
   .meter { grid-template-columns: auto minmax(35px, 1fr) 28px; gap: 4px; font-size: 0.63rem; }
   #world-status { top: 121px; width: calc(100% - 20px); font-size: 0.72rem; }
   #map-area { inset: 151px 8px 136px; }
-  .space-marker { width: 66px; height: 52px; }
+  .space-marker { width: 1px; height: 1px; }
   .event-space { font-size: 0.6rem; }
 }
