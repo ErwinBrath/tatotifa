@@ -154,7 +154,7 @@
     .btn-primary:hover { background: rgba(199, 154, 91, 0.18); }
 
   </style>
-  <link rel="stylesheet" href="assets/game.css?v=5" />
+  <link rel="stylesheet" href="assets/game.css?v=6" />
 </head>
 <body>
   <div id="game">
@@ -184,6 +184,142 @@
       </div>
       <div id="world-status"></div>
       <div id="map-area">
+        <svg id="forest-art" viewBox="0 0 1000 500" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+          <defs>
+            <pattern id="groundGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <rect width="50" height="50" fill="#77a84d"/>
+              <path d="M50 0H0V50" fill="none" stroke="#a8c965" stroke-opacity=".12" stroke-width="2"/>
+              <path d="M2 48H48V2" fill="none" stroke="#4f7e3d" stroke-opacity=".18" stroke-width="1"/>
+            </pattern>
+            <pattern id="pathGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <rect width="40" height="40" fill="#bd9d61"/>
+              <path d="M40 0H0V40" fill="none" stroke="#806d48" stroke-opacity=".22" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <rect width="1000" height="500" fill="#77a84d"/>
+          <rect width="1000" height="500" fill="url(#groundGrid)"/>
+
+          <path d="M0 50H1000V105H820V145H700V125H560V150H410V115H260V145H120V120H0Z" fill="#3f7042"/>
+          <path d="M0 0H1000V38H900V55H760V42H620V58H480V38H320V55H180V38H0Z" fill="#2e5a37"/>
+          <path d="M0 395H150V365H280V390H430V370H575V405H730V380H865V405H1000V500H0Z" fill="#3f7042"/>
+          <path d="M0 455H140V430H280V450H430V425H600V455H750V430H900V450H1000V500H0Z" fill="#2e5a37"/>
+
+          <g fill="#527c42" stroke="#2d5735" stroke-width="3">
+            <path d="M45 70h58v18H45zm0 18H26v28h19zm58-18h18v18h-18z"/>
+            <path d="M900 70h70v22h-70zm70 22h20v28h-20z"/>
+            <path d="M72 420h78v28H72zm78 28h20v28h-20z"/>
+            <path d="M860 420h85v30h-85zm85 30h22v24h-22z"/>
+          </g>
+          <g fill="#70a650" opacity=".9">
+            <circle cx="80" cy="88" r="32"/><circle cx="120" cy="82" r="24"/>
+            <circle cx="916" cy="90" r="30"/><circle cx="958" cy="100" r="24"/>
+            <circle cx="104" cy="438" r="28"/><circle cx="920" cy="446" r="32"/>
+          </g>
+
+          <path d="M100 390C210 350 300 390 390 335C470 286 550 320 640 350C720 378 820 330 920 290" fill="none" stroke="#c4a86d" stroke-width="68" opacity=".38"/>
+          <path d="M100 390C210 350 300 390 390 335C470 286 550 320 640 350C720 378 820 330 920 290" fill="none" stroke="#806d48" stroke-width="2" opacity=".25" stroke-dasharray="18 14"/>
+
+          <g id="campfire" transform="translate(200 125)">
+            <ellipse cx="0" cy="43" rx="82" ry="70" fill="#ffe57a" opacity=".24"/>
+            <ellipse cx="0" cy="35" rx="68" ry="58" fill="#fff19a" opacity=".18"/>
+            <circle cx="-25" cy="20" r="10" fill="#8b96a0"/><circle cx="25" cy="20" r="10" fill="#747f79"/>
+            <circle cx="-52" cy="-5" r="9" fill="#9da89a"/><circle cx="52" cy="-5" r="9" fill="#6d7c72"/>
+            <rect x="-58" y="-12" width="116" height="12" fill="#6e4729"/>
+            <rect x="-48" y="-18" width="96" height="12" fill="#a96f3c"/>
+            <rect x="-82" y="-26" width="164" height="12" fill="#6e4729" transform="rotate(38)"/>
+            <rect x="-82" y="-26" width="164" height="12" fill="#a96f3c" transform="rotate(-38)"/>
+            <rect x="-13" y="-28" width="26" height="58" fill="#da6132"/>
+            <rect x="-7" y="-42" width="14" height="72" fill="#ffb24b"/>
+            <rect x="-3" y="-52" width="7" height="82" fill="#ffe36b"/>
+            <rect x="-25" y="12" width="50" height="9" fill="#5f3d27"/>
+          </g>
+
+          <g id="big-tree" transform="translate(240 350)">
+            <ellipse cx="0" cy="76" rx="82" ry="18" fill="#2f5638" opacity=".45"/>
+            <rect x="-18" y="-2" width="36" height="92" fill="#76502f"/>
+            <rect x="-10" y="5" width="8" height="78" fill="#9a6839"/>
+            <path d="M-5 20-48-18-38-31-4 0M6 16l48-38 12 12L14 34" fill="#76502f"/>
+            <rect x="-70" y="-92" width="140" height="88" fill="#35643d"/>
+            <rect x="-58" y="-112" width="116" height="94" fill="#4a8345"/>
+            <rect x="-42" y="-128" width="84" height="100" fill="#5e9a50"/>
+            <rect x="-28" y="-140" width="56" height="112" fill="#70a954"/>
+            <rect x="-52" y="-82" width="18" height="18" fill="#86b85a"/>
+            <rect x="-18" y="-116" width="24" height="18" fill="#86b85a"/>
+            <rect x="18" y="-78" width="22" height="18" fill="#86b85a"/>
+            <rect x="-68" y="-58" width="18" height="18" fill="#88b95b"/>
+            <rect x="48" y="-48" width="18" height="18" fill="#88b95b"/>
+            <circle cx="-24" cy="-74" r="7" fill="#efa33b"/><circle cx="24" cy="-58" r="7" fill="#efa33b"/><circle cx="8" cy="-102" r="7" fill="#efa33b"/>
+          </g>
+
+          <g id="pond" transform="translate(510 375)">
+            <ellipse cx="0" cy="0" rx="112" ry="72" fill="#ffe57a" opacity=".2"/>
+            <ellipse cx="0" cy="0" rx="92" ry="58" fill="#6c7f76"/>
+            <ellipse cx="0" cy="-2" rx="78" ry="48" fill="#5fb7bb"/>
+            <ellipse cx="-10" cy="-12" rx="58" ry="31" fill="#72cbd0"/>
+            <g fill="#9aa59b" stroke="#67766d" stroke-width="2">
+              <ellipse cx="-82" cy="-18" rx="18" ry="12"/><ellipse cx="-72" cy="-42" rx="18" ry="13"/>
+              <ellipse cx="-42" cy="-58" rx="19" ry="12"/><ellipse cx="-8" cy="-68" rx="20" ry="12"/>
+              <ellipse cx="28" cy="-64" rx="20" ry="12"/><ellipse cx="58" cy="-48" rx="18" ry="12"/>
+              <ellipse cx="78" cy="-22" rx="18" ry="12"/><ellipse cx="88" cy="10" rx="18" ry="12"/>
+              <ellipse cx="70" cy="42" rx="20" ry="12"/><ellipse cx="38" cy="58" rx="20" ry="12"/>
+              <ellipse cx="0" cy="64" rx="20" ry="12"/><ellipse cx="-38" cy="58" rx="20" ry="12"/>
+              <ellipse cx="-70" cy="42" rx="20" ry="12"/><ellipse cx="-90" cy="14" rx="18" ry="12"/>
+            </g>
+            <path d="M-20-48C-12-30-18-10-8 8M12-52C18-32 10-12 22 4" fill="none" stroke="#d8fff1" stroke-width="5"/>
+          </g>
+
+          <g id="deer" transform="translate(510 115)">
+            <rect x="-15" y="-28" width="30" height="48" fill="#9a6841"/>
+            <rect x="-8" y="-42" width="16" height="20" fill="#bd9560"/>
+            <rect x="-14" y="-54" width="28" height="18" fill="#b78a54"/>
+            <rect x="-10" y="-58" width="5" height="20" fill="#6f5035"/>
+            <rect x="5" y="-58" width="5" height="20" fill="#6f5035"/>
+            <rect x="-18" y="-14" width="8" height="38" fill="#7c5737"/><rect x="10" y="-14" width="8" height="38" fill="#7c5737"/>
+            <rect x="-23" y="-48" width="8" height="8" fill="#513a28"/><rect x="15" y="-48" width="8" height="8" fill="#513a28"/>
+            <rect x="-5" y="-50" width="3" height="3" fill="#1e211c"/><rect x="7" y="-50" width="3" height="3" fill="#1e211c"/>
+            <path d="M-12-54-26-66M12-54l14-12" stroke="#d4b680" stroke-width="4"/>
+          </g>
+
+          <g id="shelter" transform="translate(790 125)">
+            <ellipse cx="0" cy="74" rx="100" ry="18" fill="#3d5535" opacity=".35"/>
+            <rect x="-66" y="-22" width="132" height="96" fill="#795134"/>
+            <rect x="-54" y="-8" width="108" height="82" fill="#9b7042"/>
+            <path d="M-82-12-18-78H22L82-12Z" fill="#6d4930"/>
+            <path d="M-72-18-12-70H18L72-18Z" fill="#d0aa62"/>
+            <path d="M-58-24-8-62H8L58-24Z" fill="#b98a49"/>
+            <path d="M-48-38-8-62M-28-46l32-24M-8-50l52 32M12-58l52 34" stroke="#ead78a" stroke-width="5" opacity=".65"/>
+            <rect x="-16" y="12" width="32" height="62" fill="#403329"/>
+            <rect x="-48" y="12" width="22" height="20" fill="#6e9a79"/><rect x="26" y="12" width="22" height="20" fill="#6e9a79"/>
+            <rect x="-58" y="38" width="16" height="36" fill="#6a442e"/><rect x="42" y="38" width="16" height="36" fill="#6a442e"/>
+          </g>
+
+          <g id="boar" transform="translate(760 350)">
+            <ellipse cx="0" cy="28" rx="58" ry="48" fill="#30241d"/>
+            <rect x="-42" y="-10" width="84" height="52" fill="#62503c"/>
+            <rect x="-30" y="-18" width="60" height="18" fill="#7a6047"/>
+            <rect x="-54" y="2" width="18" height="30" fill="#4b3d31"/>
+            <rect x="36" y="2" width="18" height="30" fill="#4b3d31"/>
+            <rect x="-36" y="38" width="16" height="16" fill="#2d271f"/><rect x="20" y="38" width="16" height="16" fill="#2d271f"/>
+            <circle cx="-18" cy="8" r="4" fill="#171710"/><circle cx="18" cy="8" r="4" fill="#171710"/>
+            <rect x="-8" y="22" width="16" height="8" fill="#b18b62"/>
+            <rect x="-30" y="-22" width="60" height="8" fill="#51432f"/>
+          </g>
+
+          <g fill="#7a6a48" opacity=".7">
+            <ellipse cx="330" cy="250" rx="24" ry="14"/><ellipse cx="350" cy="238" rx="18" ry="11"/>
+            <ellipse cx="880" cy="250" rx="22" ry="13"/><ellipse cx="915" cy="310" rx="18" ry="10"/>
+            <ellipse cx="120" cy="310" rx="20" ry="12"/><ellipse cx="620" cy="235" rx="16" ry="10"/>
+          </g>
+
+          <g fill="#416f43">
+            <rect x="70" y="230" width="18" height="18"/><rect x="88" y="238" width="14" height="14"/>
+            <rect x="330" y="430" width="18" height="18"/><rect x="348" y="438" width="14" height="14"/>
+            <rect x="915" y="200" width="18" height="18"/><rect x="933" y="208" width="14" height="14"/>
+          </g>
+
+          <rect x="4" y="4" width="992" height="492" fill="none" stroke="#4f3828" stroke-width="8"/>
+          <rect x="10" y="10" width="980" height="480" fill="none" stroke="#bc965d" stroke-width="3"/>
+        </svg>
         <div id="event-spaces"></div>
         <div id="player" role="img" aria-label="Personaje principal">
           <svg viewBox="0 0 24 34" shape-rendering="crispEdges" aria-hidden="true">
@@ -224,6 +360,6 @@
 
   </div>
 
-  <script src="assets/game.js?v=5"></script>
+  <script src="assets/game.js?v=6"></script>
 </body>
 </html>

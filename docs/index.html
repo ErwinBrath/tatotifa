@@ -154,7 +154,7 @@
     .btn-primary:hover { background: rgba(199, 154, 91, 0.18); }
 
   </style>
-  <link rel="stylesheet" href="assets/game.css?v=5" />
+  <link rel="stylesheet" href="assets/game.css?v=6" />
 </head>
 <body>
   <div id="game">
@@ -184,6 +184,67 @@
       </div>
       <div id="world-status"></div>
       <div id="map-area">
+        <svg id="forest-art" viewBox="0 0 1000 500" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+          <defs>
+            <pattern id="groundGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <rect width="50" height="50" fill="#77a84d"/>
+              <path d="M50 0H0V50" fill="none" stroke="#a8c965" stroke-opacity=".12" stroke-width="2"/>
+              <path d="M2 48H48V2" fill="none" stroke="#4f7e3d" stroke-opacity=".18" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="1000" height="500" fill="#77a84d"/>
+          <rect width="1000" height="500" fill="url(#groundGrid)"/>
+          <path d="M0 50H1000V105H820V145H700V125H560V150H410V115H260V145H120V120H0Z" fill="#3f7042"/>
+          <path d="M0 395H150V365H280V390H430V370H575V405H730V380H865V405H1000V500H0Z" fill="#3f7042"/>
+          <g fill="#527c42" stroke="#2d5735" stroke-width="3">
+            <circle cx="80" cy="88" r="32"/><circle cx="120" cy="82" r="24"/>
+            <circle cx="916" cy="90" r="30"/><circle cx="958" cy="100" r="24"/>
+            <circle cx="104" cy="438" r="28"/><circle cx="920" cy="446" r="32"/>
+          </g>
+          <path d="M100 390C210 350 300 390 390 335C470 286 550 320 640 350C720 378 820 330 920 290" fill="none" stroke="#c4a86d" stroke-width="68" opacity=".38"/>
+          <g transform="translate(200 125)">
+            <ellipse cx="0" cy="35" rx="68" ry="58" fill="#fff19a" opacity=".18"/>
+            <circle cx="-25" cy="20" r="10" fill="#8b96a0"/><circle cx="25" cy="20" r="10" fill="#747f79"/>
+            <rect x="-58" y="-12" width="116" height="12" fill="#6e4729"/>
+            <rect x="-48" y="-18" width="96" height="12" fill="#a96f3c"/>
+            <rect x="-13" y="-28" width="26" height="58" fill="#da6132"/>
+            <rect x="-7" y="-42" width="14" height="72" fill="#ffb24b"/>
+            <rect x="-3" y="-52" width="7" height="82" fill="#ffe36b"/>
+          </g>
+          <g transform="translate(240 350)">
+            <ellipse cx="0" cy="76" rx="82" ry="18" fill="#2f5638" opacity=".45"/>
+            <rect x="-18" y="-2" width="36" height="92" fill="#76502f"/>
+            <rect x="-70" y="-92" width="140" height="88" fill="#35643d"/>
+            <rect x="-58" y="-112" width="116" height="94" fill="#4a8345"/>
+            <rect x="-42" y="-128" width="84" height="100" fill="#5e9a50"/>
+            <rect x="-28" y="-140" width="56" height="112" fill="#70a954"/>
+            <circle cx="-24" cy="-74" r="7" fill="#efa33b"/><circle cx="24" cy="-58" r="7" fill="#efa33b"/><circle cx="8" cy="-102" r="7" fill="#efa33b"/>
+          </g>
+          <g transform="translate(510 375)">
+            <ellipse cx="0" cy="0" rx="112" ry="72" fill="#ffe57a" opacity=".2"/>
+            <ellipse cx="0" cy="0" rx="92" ry="58" fill="#6c7f76"/>
+            <ellipse cx="0" cy="-2" rx="78" ry="48" fill="#5fb7bb"/>
+            <ellipse cx="-10" cy="-12" rx="58" ry="31" fill="#72cbd0"/>
+            <g fill="#9aa59b" stroke="#67766d" stroke-width="2">
+              <ellipse cx="-82" cy="-18" rx="18" ry="12"/><ellipse cx="-72" cy="-42" rx="18" ry="13"/><ellipse cx="-42" cy="-58" rx="19" ry="12"/><ellipse cx="-8" cy="-68" rx="20" ry="12"/><ellipse cx="28" cy="-64" rx="20" ry="12"/><ellipse cx="58" cy="-48" rx="18" ry="12"/><ellipse cx="78" cy="-22" rx="18" ry="12"/><ellipse cx="88" cy="10" rx="18" ry="12"/><ellipse cx="70" cy="42" rx="20" ry="12"/><ellipse cx="38" cy="58" rx="20" ry="12"/><ellipse cx="0" cy="64" rx="20" ry="12"/><ellipse cx="-38" cy="58" rx="20" ry="12"/><ellipse cx="-70" cy="42" rx="20" ry="12"/><ellipse cx="-90" cy="14" rx="18" ry="12"/>
+            </g>
+          </g>
+          <g transform="translate(510 115)">
+            <rect x="-15" y="-28" width="30" height="48" fill="#9a6841"/><rect x="-8" y="-42" width="16" height="20" fill="#bd9560"/><rect x="-14" y="-54" width="28" height="18" fill="#b78a54"/>
+            <rect x="-18" y="-14" width="8" height="38" fill="#7c5737"/><rect x="10" y="-14" width="8" height="38" fill="#7c5737"/>
+            <rect x="-5" y="-50" width="3" height="3" fill="#1e211c"/><rect x="7" y="-50" width="3" height="3" fill="#1e211c"/>
+          </g>
+          <g transform="translate(790 125)">
+            <rect x="-66" y="-22" width="132" height="96" fill="#795134"/><rect x="-54" y="-8" width="108" height="82" fill="#9b7042"/>
+            <path d="M-82-12-18-78H22L82-12Z" fill="#6d4930"/><path d="M-72-18-12-70H18L72-18Z" fill="#d0aa62"/>
+            <rect x="-16" y="12" width="32" height="62" fill="#403329"/><rect x="-48" y="12" width="22" height="20" fill="#6e9a79"/><rect x="26" y="12" width="22" height="20" fill="#6e9a79"/>
+          </g>
+          <g transform="translate(760 350)">
+            <ellipse cx="0" cy="28" rx="58" ry="48" fill="#30241d"/><rect x="-42" y="-10" width="84" height="52" fill="#62503c"/><rect x="-30" y="-18" width="60" height="18" fill="#7a6047"/>
+            <rect x="-36" y="38" width="16" height="16" fill="#2d271f"/><rect x="20" y="38" width="16" height="16" fill="#2d271f"/>
+          </g>
+          <rect x="4" y="4" width="992" height="492" fill="none" stroke="#4f3828" stroke-width="8"/><rect x="10" y="10" width="980" height="480" fill="none" stroke="#bc965d" stroke-width="3"/>
+        </svg>
         <div id="event-spaces"></div>
         <div id="player" role="img" aria-label="Personaje principal">
           <svg viewBox="0 0 24 34" shape-rendering="crispEdges" aria-hidden="true">
@@ -224,6 +285,6 @@
 
   </div>
 
-  <script src="assets/game.js?v=5"></script>
+  <script src="assets/game.js?v=6"></script>
 </body>
 </html>
