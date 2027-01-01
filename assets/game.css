@@ -840,3 +840,38 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .hotspot.visible { animation: popup-in .2s ease-out; }
 }
+
+@media (max-width: 640px) and (orientation: portrait) {
+  #map-area {
+    inset: 0;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #map-world {
+    width: 260dvh;
+    height: 130dvh;
+  }
+  .top-hud, .survival-hud, #world-status, #prompt-text, #direction-pad {
+    z-index: 6;
+  }
+  #prompt-text {
+    top: auto;
+    right: 12px;
+    bottom: calc(112px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    padding: 8px 12px;
+    transform: none;
+    border: 1px solid #ffffffdb;
+    border-radius: 14px;
+    background: #fffdf0e8;
+    box-shadow: 0 3px 10px #315b3520;
+    text-shadow: none;
+  }
+}
